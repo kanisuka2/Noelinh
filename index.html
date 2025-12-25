@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎄 Mery chít mợt 🎄</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  height:100vh;
+  background:radial-gradient(circle at top,#2a0040,#000);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  font-family:"Segoe UI",sans-serif;
+  color:white;
+}
+
+/* ❄ TUYẾT */
+.snow{
+  position:fixed;
+  top:-10px;
+  color:white;
+  pointer-events:none;
+  animation:fall linear infinite;
+}
+@keyframes fall{
+  to{transform:translateY(110vh)}
+}
+
+/* ===== INTRO ===== */
+#intro{
+  position:fixed;
+  inset:0;
+  background:linear-gradient(180deg,#180020,#000);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  z-index:10;
+}
+#intro h1{
+  color:#ff7eb3;
+  text-shadow:0 0 40px #ff7eb3;
+  margin-bottom:30px;
+}
+#intro button{
+  padding:18px 36px;
+  font-size:22px;
+  border:none;
+  border-radius:40px;
+  background:linear-gradient(135deg,#ff758c,#ff7eb3);
+  color:white;
+  box-shadow:0 0 40px rgba(255,120,150,.9);
+  cursor:pointer;
+}
+
+/* ===== SCENE ===== */
+.scene{
+  display:none;
+  text-align:center;
+}
+
+/* 🎄 CÂY THÔNG */
+.tree{
+  position:relative;
+  width:360px;
+  height:480px;
+  margin:auto;
+}
+.layer{
+  position:absolute;
+  left:50%;
+  transform:translateX(-50%);
+  border-left:180px solid transparent;
+  border-right:180px solid transparent;
+  border-bottom:110px solid #0a8f4a;
+  filter:drop-shadow(0 0 18px rgba(0,255,150,.45));
+}
+.layer:nth-child(1){ top:60px; transform:translateX(-50%) scale(0.7); }
+.layer:nth-child(2){ top:130px; transform:translateX(-50%) scale(0.9); }
+.layer:nth-child(3){ top:210px; }
+.layer:nth-child(4){ top:300px; transform:translateX(-50%) scale(1.2); }
+
+.star{
+  position:absolute;
+  top:-10px;
+  left:50%;
+  transform:translateX(-50%);
+  font-size:56px;
+  color:gold;
+  text-shadow:0 0 45px gold;
+  animation:star 1.4s infinite alternate;
+}
+@keyframes star{
+  to{transform:translateX(-50%) scale(1.25)}
+}
+
+.trunk{
+  width:60px;
+  height:60px;
+  background:#6b3e1e;
+  margin:12px auto;
+  border-radius:8px;
+}
+
+/* 💡 ĐÈN */
+.light{
+  position:absolute;
+  width:12px;
+  height:12px;
+  border-radius:50%;
+  animation:blink 1.2s infinite alternate;
+}
+@keyframes blink{
+  from{opacity:.3}
+  to{opacity:1}
+}
+
+/* 💖 CHỮ THEO NHỊP */
+.text{
+  margin-top:18px;
+  font-size:28px;
+  color:#ffd1e8;
+  text-shadow:0 0 25px pink;
+  animation:pulse 1s infinite;
+}
+@keyframes pulse{
+  from{transform:scale(1)}
+  to{transform:scale(1.15)}
+}
+
+/* 🎆 PHÁO HOA */
+.fire{
+  position:fixed;
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:gold;
+  animation:boom 1s forwards;
+}
+@keyframes boom{
+  to{
+    transform:translate(var(--x),var(--y)) scale(0);
+    opacity:0;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ❄ TUYẾT DÀY -->
+<script>
+for(let i=0;i<120;i++){
+  let s=document.createElement("div");
+  s.className="snow";
+  s.innerHTML="❄";
+  s.style.left=Math.random()*100+"vw";
+  s.style.fontSize=10+Math.random()*18+"px";
+  s.style.opacity=Math.random();
+  s.style.animationDuration=3+Math.random()*5+"s";
+  document.body.appendChild(s);
+}
+</script>
+
+<!-- 🎁 INTRO -->
+<div id="intro">
+  <h1>🎄 Một món quà Noel dành riêng cho Linh 🎄</h1>
+  <button id="start">🎁 MỞ QUÀ 🎶</button>
+</div>
+
+<!-- 🎄 SCENE -->
+<div class="scene" id="scene">
+  <div class="tree" id="tree">
+    <div class="star">⭐</div>
+    <div class="layer"></div>
+    <div class="layer"></div>
+    <div class="layer"></div>
+    <div class="layer"></div>
+  </div>
+  <div class="trunk"></div>
+  <div class="text">💖 Mery chít mợt 💖</div>
+</div>
+
+<!-- 🎵 NHẠC GIÁNG SINH -->
+<audio id="music" loop>
+  <source src="https://cdn.pixabay.com/download/audio/2023/11/21/audio_7f2f9cf3df.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const start=document.getElementById("start");
+const intro=document.getElementById("intro");
+const scene=document.getElementById("scene");
+const music=document.getElementById("music");
+const tree=document.getElementById("tree");
+
+/* 🔊 CLICK = NHẠC (100% OK) */
+start.addEventListener("click",()=>{
+  music.currentTime=0;
+  music.play();
+  intro.style.display="none";
+  scene.style.display="block";
+  addLights();
+  fireworks();
+});
+
+/* 💡 ĐÈN */
+function addLights(){
+  for(let i=0;i<40;i++){
+    let l=document.createElement("div");
+    l.className="light";
+    l.style.left=50+Math.random()*220-110+"px";
+    l.style.top=80+Math.random()*320+"px";
+    l.style.background=`hsl(${Math.random()*360},100%,60%)`;
+    l.style.animationDuration=.5+Math.random()*1.5+"s";
+    tree.appendChild(l);
+  }
+}
+
+/* 🎆 PHÁO HOA */
+function fireworks(){
+  for(let i=0;i<40;i++){
+    let f=document.createElement("div");
+    f.className="fire";
+    f.style.left="50vw";
+    f.style.top="40vh";
+    f.style.setProperty("--x",(Math.random()*600-300)+"px");
+    f.style.setProperty("--y",(Math.random()*600-300)+"px");
+    document.body.appendChild(f);
+    setTimeout(()=>f.remove(),1000);
+  }
+}
+</script>
+
+</body>
+</html>
